@@ -52,10 +52,16 @@ h2{font:500 clamp(2.7rem,6vw,4.3rem)/.95 var(--serif);margin:12px 0 18px}
 .map{display:inline-block;margin-top:22px;padding:13px 20px;border:1px solid var(--gold);color:#765f3b;text-decoration:none;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
 .map:hover{background:var(--gold);color:white}
 .rsvp{width:min(750px,calc(100% - 36px));margin:0 auto 90px;padding:60px clamp(22px,7vw,70px);text-align:center;background:rgba(250,247,240,.95);box-shadow:0 20px 60px #392d1d18}
-form{display:grid;gap:12px;text-align:left;margin-top:30px}label{font-size:.72rem;color:#625746}
-input,select{width:100%;padding:15px;border:1px solid #d8cdbb;background:#fff9;font: .9rem var(--sans);color:var(--ink)}
-button{padding:16px;border:1px solid var(--gold);background:var(--gold);color:white;letter-spacing:.15em;text-transform:uppercase;cursor:pointer}
+form{display:grid;gap:12px;text-align:left;margin-top:30px}
+label{font-size:.72rem;color:#625746}
+input,select{width:100%;padding:15px;border:1px solid #d8cdbb;background:#fff9;font:.9rem var(--sans);color:var(--ink);border-radius:2px}
+input:focus,select:focus{outline:none;border-color:var(--gold);background:#fff}
+button{padding:16px;border:1px solid var(--gold);background:var(--gold);color:white;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;font:500 .75rem var(--sans);transition:background .3s,color .3s}
+button:hover:not(:disabled){background:#a4834e;border-color:#a4834e}
+button:disabled{opacity:.6;cursor:wait}
 .note{font-size:.68rem;color:#897e6d;line-height:1.6;margin-top:15px}
+/* --- статус отправки анкеты --- */
+#rsvpStatus{display:none;grid-column:1/-1;text-align:center;font-size:.78rem;line-height:1.7;margin-top:6px;padding:12px 14px;border:1px solid #d8cdbb;background:#fffaf0}
 footer{padding:70px 20px 42px;text-align:center;background:#302b24eF;color:#f8f1e5}
 footer h2{color:#f8f1e5}.countdown{display:flex;justify-content:center;gap:clamp(15px,5vw,50px);margin:35px 0}
 .countdown span{display:block;font:500 clamp(2.4rem,6vw,4rem)/1 var(--serif);color:#d9c18f}
@@ -158,20 +164,42 @@ footer h2{color:#f8f1e5}.countdown{display:flex;justify-content:center;gap:clamp
  <div class="orn">⌖</div><div class="kicker">Будем ждать вас</div><h2>Место проведения</h2>
  <div class="venue">ул. Свободный переулок, 31</div><p></p>
  <p style="font-size:.78rem"></p>
- <a class="map" href="https://yandex.uz/maps/76/khabarovsk/house/svobodny_pereulok_31/ZUoDaAdkQEMOXkJua2J1eH9lZAg=/?ll=135.048864%2C48.493726&z=17.51"_blank" rel="noopener">Открыть на карте ↗</a>
+ <a class="map" href="https://yandex.uz/maps/76/khabarovsk/house/svobodny_pereulok_31/ZUoDaAdkQEMOXkJua2J1eH9lZAg=/?ll=135.048864%2C48.493726&z=17.51" target="_blank" rel="noopener">Открыть на карте ↗</a>
 </section>
 
-<section class="rsvp" data-show>
+<section class="rsvp" id="rsvp" data-show>
  <div class="orn">♡</div><div class="kicker">Пожалуйста, ответьте</div><h2>Анкета гостя</h2>
  <p>Подтвердите своё присутствие до 1 декабря 2026 года.</p>
- <!-- Замени YOUR_FORM_ID на ID формы Formspree, иначе ответы отправляться не будут. -->
- <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-  <label for="guest">Ваше имя и фамилия</label><input id="guest" name="name" required placeholder="Например: Азиз и Малика">
-  <label for="answer">Сможете присутствовать?</label><select id="answer" name="attendance"><option value="yes">Да, с радостью приду!</option><option value="no">К сожалению, не смогу</option></select>
-  <button type="submit">Отправить ответ</button>
+
+ <!-- ВАЖНО: замените ВСТАВЬТЕ_URL_ВЕБ_ПРИЛОЖЕНИЯ_GOOGLE_APPS_SCRIPT на URL развёрнутого веб-приложения -->
+ <form id="rsvpForm"
+       action="https://script.google.com/macros/s/AKfycbxIYaGqZv6jmoWsfm2LDx83tfhuFa9tlm22rcDaPw3L6SopODO1mdiYGTSZ4jaojL55/exec"
+       method="POST" target="rsvpFrame">
+
+  <label for="guest">Ваше имя и фамилия *</label>
+  <input id="guest" type="text" name="name" required maxlength="120" autocomplete="name"
+         placeholder="Например: Азиз и Малика">
+
+  <label for="answer">Сможете присутствовать? *</label>
+  <select id="answer" name="attendance" required>
+    <option value="Да, приду">Да, с радостью приду!</option>
+    <option value="Нет, не смогу прийти">К сожалению, не смогу</option>
+  </select>
+
+  <!-- ловушка для спам-ботов: человек это поле не видит и не заполняет -->
+  <input type="text" name="website" tabindex="-1" autocomplete="off"
+         aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;padding:0;border:0">
+
+  <button type="submit" id="rsvpSubmit">Отправить ответ</button>
+  <p id="rsvpStatus" role="status" aria-live="polite"></p>
  </form>
- <div class="note"></div>
+
+ <div class="note">Ответы попадают напрямую в нашу таблицу гостей. Спасибо!</div>
 </section>
+
+<!-- невидимый iframe, в который уходит отправка формы -->
+<iframe name="rsvpFrame" id="rsvpFrame" title="Отправка анкеты"
+        style="display:none;width:0;height:0;border:0"></iframe>
 
 <footer>
  <div class="kicker" style="color:#d9c18f">С нетерпением ждём встречи</div><h2>До нашей свадьбы осталось</h2>
@@ -179,7 +207,9 @@ footer h2{color:#f8f1e5}.countdown{display:flex;justify-content:center;gap:clamp
  <div class="signature">С любовью, Шокирджон и Мастурахон</div>
 </footer>
 </main>
+
 <script>
+/* ==================== ВИДЕО-ФОН ==================== */
 const video=document.getElementById('bgVideo');
 const warning=document.getElementById('video-warning');
 function showVideoError(){warning.style.display='block';}
@@ -188,6 +218,7 @@ video.addEventListener('loadeddata',()=>{warning.style.display='none';});
 video.addEventListener('canplay',()=>{video.play().catch(()=>showVideoError());});
 video.play().catch(()=>showVideoError());
 
+/* ==================== ФОТОГРАФИИ ==================== */
 /* Когда локальные фото photo-1.jpg, photo-2.jpg, photo-3.jpg появятся в папке,
    пустые подсказки автоматически сменятся настоящими фотографиями. */
 document.querySelectorAll('.photo img').forEach(img=>{
@@ -196,6 +227,7 @@ document.querySelectorAll('.photo img').forEach(img=>{
  if(img.complete && img.naturalWidth>0) show();
 });
 
+/* ==================== АНИМАЦИЯ ПОЯВЛЕНИЯ ==================== */
 const reveal=document.querySelectorAll('[data-show]');
 if('IntersectionObserver' in window){
  const io=new IntersectionObserver((entries,obs)=>entries.forEach(e=>{
@@ -204,6 +236,7 @@ if('IntersectionObserver' in window){
  reveal.forEach(el=>io.observe(el));
 }else reveal.forEach(el=>el.classList.add('visible'));
 
+/* ==================== ТАЙМЕР ОБРАТНОГО ОТСЧЁТА ==================== */
 const wedding=new Date(2026,11,22,17,0,0);
 function tick(){
  const left=wedding.getTime()-Date.now();
@@ -214,6 +247,59 @@ function tick(){
  document.getElementById('seconds').textContent=String(Math.floor(left%60000/1000)).padStart(2,'0');
 }
 tick();setInterval(tick,1000);
+
+/* ==================== АНКЕТА ГОСТЯ (Google Apps Script → Google Таблица) ==================== */
+const rsvpForm   = document.getElementById('rsvpForm');
+const rsvpStatus = document.getElementById('rsvpStatus');
+const rsvpSubmit = document.getElementById('rsvpSubmit');
+let rsvpSending = false;
+let rsvpFallback = null;
+
+function setStatus(text, color){
+  rsvpStatus.style.display = 'block';
+  rsvpStatus.style.color = color || '#786443';
+  rsvpStatus.style.borderColor = '#d8cdbb';
+  rsvpStatus.textContent = text;
+}
+
+function finishSending(ok, message){
+  rsvpSending = false;
+  clearTimeout(rsvpFallback);
+  rsvpSubmit.disabled = false;
+  rsvpSubmit.textContent = 'Отправить ответ';
+  setStatus(message || (ok ? 'Спасибо! Ваш ответ записан.' : 'Не удалось отправить ответ. Попробуйте ещё раз.'),
+            ok ? '#39734a' : '#a04436');
+  if (ok) rsvpForm.reset();
+}
+
+/* Ответ из Apps Script приходит через postMessage из скрытого iframe */
+window.addEventListener('message', (event) => {
+  if (!rsvpSending || !event.data || event.data.type !== 'wedding-rsvp-result') return;
+  finishSending(!!event.data.ok, event.data.message);
+});
+
+rsvpForm.addEventListener('submit', (event) => {
+  const endpoint = rsvpForm.getAttribute('action');
+  if (!endpoint || endpoint.indexOf('ВСТАВЬТЕ_URL_') !== -1) {
+    event.preventDefault();
+    setStatus('Анкета ещё не подключена: нужно вставить URL веб-приложения Google Apps Script в атрибут action формы.', '#a04436');
+    return;
+  }
+  rsvpSending = true;
+  rsvpSubmit.disabled = true;
+  rsvpSubmit.textContent = 'Отправляем...';
+  setStatus('Пожалуйста, подождите...', '#786443');
+
+  /* Страховка: если postMessage по какой-то причине не пришёл (блокировка iframe и т.п.),
+     через 12 секунд показываем нейтральное сообщение и разблокируем кнопку. */
+  rsvpFallback = setTimeout(() => {
+    if (!rsvpSending) return;
+    rsvpSending = false;
+    rsvpSubmit.disabled = false;
+    rsvpSubmit.textContent = 'Отправить ответ';
+    setStatus('Ответ отправлен. Если вы не уверены, что он дошёл — напишите нам лично.', '#786443');
+  }, 12000);
+});
 </script>
 </body>
 </html>
